@@ -1,0 +1,292 @@
+/* =========================
+   Variables y colores
+   ========================= */
+:root {
+  --primary-color: #0f0c29;
+  --secondary-color: #302b63;
+  --accent-color: #4cc9f0;
+  --accent-glow: rgba(76, 201, 240, 0.7);
+  --dark-color: #1a1a2e;
+  --light-color: #f8f9fa;
+  --success-color: #4caf50;
+  --error-color: #f72585;
+  --warning-color: #ff9f1c;
+  --background-gradient: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+  --button-gradient: linear-gradient(135deg, rgba(76, 201, 240, 0.1) 0%, rgba(76, 201, 240, 0.05) 100%);
+  --box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3), 0 6px 6px rgba(0, 0, 0, 0.2);
+  --glow-shadow: 0 0 15px var(--accent-glow);
+  --transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+  --glass: rgba(255, 255, 255, 0.08);
+  --glass-border: rgba(255, 255, 255, 0.12);
+}
+
+/* =========================
+   Estilos globales
+   ========================= */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Poppins', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background: var(--background-gradient);
+  color: var(--light-color);
+  margin: 0;
+  padding: 20px;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  position: relative;
+  overflow-x: hidden;
+}
+
+/* Efecto de partículas de fondo */
+body::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-image: 
+    radial-gradient(circle at 15% 50%, rgba(76, 201, 240, 0.1) 0%, transparent 20%),
+    radial-gradient(circle at 85% 30%, rgba(76, 201, 240, 0.1) 0%, transparent 20%),
+    radial-gradient(circle at 50% 80%, rgba(76, 201, 240, 0.1) 0%, transparent 20%);
+  z-index: -1;
+  pointer-events: none;
+}
+
+/* =========================
+   Título principal
+   ========================= */
+h1 {
+  font-size: 3.2em;
+  margin-bottom: 30px;
+  color: var(--light-color);
+  text-shadow: 0 0 15px var(--accent-color), 0 0 30px var(--accent-glow);
+  animation: glow 2.5s ease-in-out infinite alternate;
+  font-weight: 700;
+  letter-spacing: 1px;
+  position: relative;
+  padding-bottom: 15px;
+}
+
+h1::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100px;
+  height: 3px;
+  background: var(--accent-color);
+  border-radius: 3px;
+  box-shadow: 0 0 10px var(--accent-color);
+}
+
+@keyframes glow {
+  from {
+    text-shadow: 0 0 10px var(--accent-color), 0 0 20px var(--accent-glow);
+  }
+  to {
+    text-shadow: 0 0 20px var(--accent-color), 0 0 40px var(--accent-glow), 0 0 60px rgba(76, 201, 240, 0.4);
+  }
+}
+
+/* =========================
+   Texto descriptivo
+   ========================= */
+p {
+  font-size: 1.2em;
+  color: var(--light-color);
+  opacity: 0.85;
+  margin-top: 25px;
+  max-width: 600px;
+  line-height: 1.6;
+  font-weight: 300;
+}
+
+/* =========================
+   Contenedor de botones
+   ========================= */
+.botones {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  margin-top: 40px;
+  width: 100%;
+  max-width: 500px;
+}
+
+/* =========================
+   Botones
+   ========================= */
+.botones button, 
+.botones a {
+  text-decoration: none;
+  width: 100%;
+  max-width: 380px;
+  display: block;
+}
+
+.botones button {
+  background: var(--button-gradient);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: var(--light-color);
+  border: 1px solid var(--glass-border);
+  padding: 20px 25px;
+  font-size: 1.3em;
+  cursor: pointer;
+  border-radius: 16px;
+  box-shadow: var(--box-shadow);
+  transition: var(--transition);
+  position: relative;
+  overflow: hidden;
+  z-index: 1;
+}
+
+.botones button::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(135deg, rgba(76, 201, 240, 0.2) 0%, transparent 70%);
+  opacity: 0;
+  transition: var(--transition);
+  z-index: -1;
+}
+
+.botones button h2 {
+  margin: 0;
+  font-weight: 600;
+  font-size: 1.3em;
+  letter-spacing: 0.5px;
+}
+
+.botones button:hover {
+  background: rgba(76, 201, 240, 0.15);
+  transform: translateY(-5px) scale(1.03);
+  box-shadow: 0 12px 25px rgba(0, 0, 0, 0.4), var(--glow-shadow);
+  border-color: var(--accent-color);
+}
+
+.botones button:hover::before {
+  opacity: 1;
+}
+
+/* Efecto de brillo al pasar el ratón */
+.botones button::after {
+  content: "";
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.2) 0%, transparent 60%);
+  transform: scale(0.8);
+  opacity: 0;
+  transition: transform 0.5s ease, opacity 0.5s ease;
+  pointer-events: none;
+}
+
+.botones button:hover::after {
+  transform: scale(1);
+  opacity: 1;
+}
+
+/* Animación al presionar */
+.botones button:active {
+  transform: scale(0.98);
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3), 0 0 10px var(--accent-glow);
+}
+
+/* Estilo específico para el botón de ajustes */
+.botones a h2 {
+  color: var(--light-color);
+}
+
+/* =========================
+   Responsive design
+   ========================= */
+@media (max-width: 600px) {
+  body {
+    padding: 15px;
+    justify-content: flex-start;
+    padding-top: 40px;
+  }
+  
+  h1 {
+    font-size: 2.2em;
+    margin-bottom: 25px;
+  }
+  
+  p {
+    font-size: 1.1em;
+    padding: 0 10px;
+  }
+  
+  .botones {
+    margin-top: 30px;
+    gap: 16px;
+  }
+  
+  .botones button {
+    font-size: 1.1em;
+    padding: 16px 20px;
+    border-radius: 12px;
+  }
+  
+  .botones button h2 {
+    font-size: 1.1em;
+  }
+}
+
+/* Pequeñas animaciones de entrada */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+h1 {
+  animation: fadeInUp 0.8s ease forwards;
+}
+
+.botones button:nth-child(1) {
+  animation: fadeInUp 0.8s ease 0.2s forwards;
+  opacity: 0;
+}
+
+.botones button:nth-child(2) {
+  animation: fadeInUp 0.8s ease 0.3s forwards;
+  opacity: 0;
+}
+
+.botones button:nth-child(3) {
+  animation: fadeInUp 0.8s ease 0.4s forwards;
+  opacity: 0;
+}
+
+.botones button:nth-child(4) {
+  animation: fadeInUp 0.8s ease 0.5s forwards;
+  opacity: 0;
+}
+
+p {
+  animation: fadeInUp 0.8s ease 0.6s forwards;
+  opacity: 0;
+}

@@ -1,0 +1,28 @@
+/*?Estilo para el boton de regresar al Index.html*/
+.botonRegresar {
+    text-align: center; /* Centra el botón */
+    margin: 20px 0; /* Agrega un margen superior e inferior */
+  }
+  
+  .boton {
+    display: inline-block; /* Convierte el enlace en un bloque */
+    padding: 10px 20px; /* Agrega relleno al botón */
+    background-color: #4CAF50; /* Color de fondo del botón */
+    color: #fff; /* Color del texto del botón */
+    border: none; /* Elimina el borde del botón */
+    border-radius: 5px; /* Agrega un borde redondeado */
+    cursor: pointer; /* Cambia el cursor a una mano cuando se pasa sobre el botón */
+    text-decoration: none; /* Elimina el subrayado del enlace */
+    font-size: 16px; /* Tamaño del texto del botón */
+    font-weight: bold; /* Peso del texto del botón */
+  }
+  
+  .boton:hover {
+    background-color: #3e8e41; /* Color de fondo del botón cuando se pasa sobre él */
+    color: #fff; /* Color del texto del botón cuando se pasa sobre él */
+  }
+  
+  .boton:active {
+    background-color: #2f6d31; /* Color de fondo del botón cuando se hace clic sobre él */
+    color: #fff; /* Color del texto del botón cuando se hace clic sobre él */
+  }

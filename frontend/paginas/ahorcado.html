@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title id="ahorcado">Juego de Ahorcado</title>
+    <link rel="stylesheet" href="../Css/ahoracado.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+
+</head>
+<body>
+    
+  <div class="grid-overlay" aria-hidden="true"></div>
+  <div class="particles" aria-hidden="true"></div>
+
+<div class="JuegoIndividual" id="JuegoIndividual">
+  
+  <div class="ilustracion-containerIndividual">
+    <div class="header-row">
+   
+
+    <h1>Juego de Ahorcado</h1>
+
+
+<div id="selectorTiempo">
+  <div id="cronometroJuego">
+  
+   
+    <h4>Determine los segundos</h4>
+    <input type="number" id="segundos" list ="opcionessegundos">
+    <datalist id="opcionessegundos">
+      <option value="15">15 segundos</option>
+      <option value="30">30 segundos</option>
+      <option value="45">45 segundos</option>
+      <option value="60">60 segundos</option>
+    </datalist>
+  </div>
+  <div class="tiempoInicioJuego" id="tiempoInicioJuego"> 
+ 
+    <div id="tiemporestante">hola</div>
+  </div>
+</div>
+
+
+
+
+    <button class="botonRegresar" aria-label="Regresar al inicio">
+      <a href="../paginas/index.html">Boton Regresar</a>
+    </button>
+ 
+
+   <div class="botones-superiores">
+  <button id="btnIniciar" class="btn boton-principal">  Iniciar Juego</button>
+  <button class="btn boton-secundario" id="btnGenerarPregunta">  Generar Pregunta</button>
+</div>
+ </div> 
+ 
+
+
+    <div class="sectionAhoracado">
+      <h2>Salva a Judas!!</h2>
+ 
+      <div class="juegoImagen-container">
+        <div class="gallows">
+          <div class="gallows-pole base"></div>
+          <div class="gallows-pole vertical"></div>
+          <div class="gallows-pole top"></div>
+          <div class="gallows-pole diagonal"></div>
+          <div class="rope"></div>
+       
+ 
+    
+    <div class="muñeco">
+  <div class="cabeza parte"></div>
+  <div class="cuerpo parte"></div>
+  <div class="brazo-izq parte"></div>
+  <div class="brazo-der parte"></div>
+  <div class="pierna-izq parte"></div>
+  <div class="pierna-der parte"></div>
+</div>
+<div id="mensajeFinal" class="animate__animated">
+
+</div>
+
+
+
+</div>
+
+ </div>
+ 
+     </div>
+   <div class="contenedor-pregunta-respuesta">
+  <div class="pregunta" id="pregunta">
+    <h2>Aqui va la pregunta</h2>
+    <div id="titulo"></div>
+  </div>
+
+  <div class="respuesta" id="respuesta">
+    <h2>Aqui va la respuesta</h2>
+    <div id="tituloRespuesta"></div>
+  </div>
+</div>
+    <div id="sectionLetras" class="sectionLetras">
+      <h2>Aqui van las letras</h2>
+     
+    </div>
+
+  
+ 
+</div> 
+  <div id="contenedorReintento" style="display: none;">
+    <button id="btnReiniciar" class="btn boton-volver">🔄 Volver a jugar</button>
+  </div>
+  <div id="modalFinal" class="modal">
+  <div class="modal-contenido">
+    <h2> Juego finalizado</h2>
+      <h3>  💀 ¡Perdiste! Intenta otra vez.</h3> 
+    <p id="mensajeFinalJuego"></p>
+    <div class="modal-opciones">
+      <button id="btnReiniciarModal" class="btn btn-azul">🔄 Volver a jugar</button>
+      <button id="btnSalir" class="btn btn-rojo">🔙 Regresar</button>
+    </div>
+  </div>
+</div>
+
+
+  <div id="modalFinalGanador" class="modal">
+  <div class="modal-contenido">
+    <h2> Juego finalizado</h2>
+    
+    <p id="mensajeFinalJuegoGanador"></p>
+    <div class="modal-opciones">
+      <button id="btnReiniciarModal" class="btn btn-azul">🔄 Volver a jugar</button>
+      <button id="btnSalir" class="btn btn-rojo">🔙 Regresar</button>
+    </div>
+  </div>
+</div>
+</div>
+   
+<div id="modalInicioJuego" class="modalInicioJuego">
+  <div id="modalInicioJuegoContenido">
+      <div class="cronemetro-header">
+        <div id="ContadorInicial">
+            <h3>El juego empieza en: </h3>
+            <h2 id="tituloContador">
+          
+
+            </h2>
+        </div>
+      </div>
+  </div>
+</div>
+
+
+
+
+<div class="JuegoCooperativo" id="JuegoCooperativo" style="display: none;">
+  <div class="ilustracion-containerCooperativo">
+    <div class="header-row">
+      <h1>Juego de Ahorcado Cooperativo</h1>
+
+      <div id="selectorTiempoCoop">
+        <div id="cronometroJuegoCoop">
+          <h4>Determine los segundos</h4>
+          <input type="number" id="segundosCoop" list="opcionessegundosCoop">
+          <datalist id="opcionessegundosCoop">
+            <option value="15">15 segundos</option>
+            <option value="30">30 segundos</option>
+            <option value="45">45 segundos</option>
+            <option value="60">60 segundos</option>
+          </datalist>
+        </div>
+        <div class="tiempoInicioJuegoCoop" id="tiempoInicioJuegoCoop">
+          <div id="tiemporestanteCoop"></div>
+          <div id="barraTiempoContainer">
+            <div id="barraTiempo"></div>
+          </div>
+        </div>
+      </div>
+
+      <button class="botonRegresar" aria-label="Regresar al inicio">
+        <a href="../paginas/index.html">Botón Regresar</a>
+      </button>
+
+      <div class="botones-superiores">
+        <button id="btnIniciarCoop" class="btn boton-principal">Iniciar Juego</button>
+        <button class="btn boton-secundario" id="btnGenerarPreguntaCoop">Generar Pregunta</button>
+      </div>
+    </div>
+
+    <!-- ===== Sidebar derecha ===== -->
+    <div id="sidebarCoop">
+      <div id="todo_nada" class="todo_nada">
+        <div id="todonadaTexto" class="todonadaTexto">
+          <h2>Todo Nada</h2>
+          <input type="text" id="inputTodoNada" placeholder="Ingresa tu apuesta">
+          <button id="btnTodoNada">Arriesgar</button>
+        </div>
+      </div>
+
+      <button id="btnVerTabla" class="btnVerTabla">Ver tabla de posiciones</button>
+    </div>
+    <!-- ========================== -->
+
+    <div class="sectionAhoracado">
+      <h2>Salva a Judas!!</h2>
+      <div class="juegoImagen-container">
+        <div class="gallows">
+          <div class="gallows-pole base"></div>
+          <div class="gallows-pole vertical"></div>
+          <div class="gallows-pole top"></div>
+          <div class="gallows-pole diagonal"></div>
+          <div class="rope"></div>
+
+          <div class="muñeco">
+            <div class="cabeza parte"></div>
+            <div class="cuerpo parte"></div>
+            <div class="brazo-izq parte"></div>
+            <div class="brazo-der parte"></div>
+            <div class="pierna-izq parte"></div>
+            <div class="pierna-der parte"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="contenedor-pregunta-respuesta">
+      <div class="pregunta" id="preguntaCoop">
+        <h2>PREGUNTA</h2>
+        <div id="tituloCoop"></div>
+      </div>
+
+      <div class="respuesta" id="respuestaCoop">
+        <h2>RESPUESTA</h2>
+        <div id="tituloRespuestaCoop"></div>
+      </div>
+    </div>
+
+    <div id="sectionLetrasCoop" class="sectionLetras">
+      <h2>Seccion de letras</h2>
+    </div>
+  </div>
+
+  <!-- MODALES (fuera del grid, permanecen igual) -->
+  <div id="modalFinalGanadorCoop" class="modal">
+    <div class="modal-contenido">
+      <h2> Juego finalizado</h2>
+      <p id="mensajeFinalJuegoGanadorCoop"></p>
+      <div class="modal-opciones">
+        <button id="btnReiniciarModalCoop" class="btn btn-azul">🔄 Volver a jugar mismos Equipos</button>
+        <button id="btnReiniciarModalCoopTotal" class="btn btn-azul">Nuevo Juego</button>
+        <button id="btnSalirCoop" class="btn btn-rojo">🔙 Regresar</button>
+        <button class="btnestadisticas" id="btnEstadisticas">Estadísticas</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modalGrupos" id="creacionGrupos">
+    <div class="modalContenido">
+      <h2>— Ingrese el nombre de al menos 2 grupos —</h2>
+      <div class="contCreacionModal">
+        <div class="contCreacionHeader"><h1>Crear Grupo:</h1></div>
+        <div class="contCreacionBoddy">
+          <input type="text" class="nombreGrupo" id="nombreGrupo" placeholder="Ej: Grupo1, Grupo2">
+          <button class="btn boton-principal" id="btnCrearGrupo">Crear Grupo</button>
+        </div>
+        <div class="gruposCreadosInfo" id="gruposCreadosInfo"></div>
+        <button class="btn boton-principal oculto" id="btnComenzarJuego">Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <button id="btnMuteSfx" data-muted="0" title="Silenciar/activar">🔊 Sonido</button>
+</div>
+
+  <!--MODAL OCULTO-->
+<div id="modalCambioTurno" class="modal">
+  <div class="modal-contenido">
+    <h2>¡Turno finalizado!</h2>
+     <p id="textoMotivoPerdida"></p>
+    <p id="textoSiguienteGrupo"></p>
+    <button id="btnSiguienteGrupo">Siguiente Grupo</button>
+  </div>
+</div>
+
+ 
+<div id="turnoGrupoActual" class="turnoGrupo"></div>
+
+<div id="gruposIzquierda" class="grupos-lateral izquierda"></div>
+<div id="gruposDerecha" class="grupos-lateral derecha"></div>
+</div>
+<div id="modalTablaPosiciones" class="modal" style="display: none;">
+  <div class="modalContenido">
+    <h2> Tabla de Posiciones</h2>
+    <div id="contenidoTablaPosiciones"></div>
+    <button class="btn boton-principal" id="btnCerrarTabla">Cerrar</button>
+  </div>
+</div>
+
+
+ 
+</div>
+<script src="../js/sound.js"></script>
+    <script src="../js/ModoJuego.js"></script>
+    <script type="module" src="../js/ahoracado.js"></script>
+    <script type="module" src="../js/ahorcadoCoop.js"></script>
+</body>
+</html>

@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Juegos Bíblicos</title>
+    <link rel="stylesheet" href="../Css/style.css">    
+</head>
+<body>
+    <h1>JUEGOS BÍBLICOS</h1>
+
+    <div class="botones">
+
+        <button onclick="cambiarAModoJuego('Ahorcado Bíblico', '../paginas/ahorcado.html')">
+            <h2>Ahorcado Bíblico</h2>
+        </button>
+
+        <button onclick="cambiarAModoJuego('Batalla Bíblica', '../paginas/batalla.html')">
+            <h2>Batalla Bíblica</h2>
+        </button>
+        <button onclick="cambiarAModoJuego('Memoria Bíblica', '../paginas/memory.html')">
+            <h2>Memoria Bíblica</h2>
+        </button>
+        <button>
+            <a href="../paginas/ajuste.html"><h2>Ajustes</h2></a>
+        </button>
+    </div>
+
+    <p>Esta aplicación es para aprender sobre la Biblia mediante juegos bíblicos.</p>
+
+
+    <script src="../js/ModoJuego.js" defer></script>
+</body>
+<footer class="site-footer">
+          <div class="container">
+            <p>© <span id="year"></span> Juego Biblico — Todos los derechos reservados</p>
+            <p class="site-footer__brand">Un producto de Ministerio Fuego Santo</p>
+          </div>
+    </footer>
+</html>

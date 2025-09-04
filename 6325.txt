@@ -1,0 +1,12 @@
+
+6/3/25
+Backend (Con IA) Rutas-controladores-servicios-interfaces-implementaciones 
+conectamos el Api
+creamos una función que solicite todas las preguntas y respuestas usando fetch
+
+//Nos falta: 
+Contador - para contar el tiempo restante de los jugadores.
+Validar si se equivocan mas de 7 veces. 
+Agregar el espacio a las palabras, sin que se vean. 
+
+

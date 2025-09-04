@@ -1,0 +1,106 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "debian-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+/* ============================
+   Enums para Batalla Bíblica
+   ============================ */
+enum DificultadBiblica {
+  FACIL
+  MEDIA
+  DIFICIL
+}
+
+/* ============================
+   Modelos existentes (no tocados)
+   ============================ */
+model Juego {
+  id            String        @id @default(cuid())
+  nombre        String        @unique
+  descripcion   String?
+  preguntas     Pregunta[]
+  cartasMemoria CartaMemory[]
+  // Sugerencia: si luego quieres registrar partidas de Batalla,
+  // puedes relacionar Partidas aquí sin afectar Ahorcado/Memory.
+}
+
+model Pregunta {
+  id          String   @id @default(cuid())
+  juegoId     String
+  pregunta    String
+  respuesta   String
+  intentosMax Int?     // Solo aplica para Ahorcado
+  dificultad  String?  // Puedes usar un enum si lo prefieres
+
+  juego       Juego    @relation(fields: [juegoId], references: [id])
+
+  @@unique([pregunta, juegoId])
+}
+
+model CartaMemory {
+  id        String @id @default(cuid())
+  imagenUrl String
+  palabra   String
+  juegoId   String
+
+  juego     Juego  @relation(fields: [juegoId], references: [id])
+
+  @@unique([palabra, juegoId])
+}
+
+/* ==================================================
+   (DEPRECADO) Banco simple usado inicialmente para Batalla
+   - Mantener temporalmente para migrar datos
+   - Reemplazado por BatallaPregunta + BatallaOpcion
+   ================================================== */
+model BatallaBiblica {
+  id        String @id @default(cuid())
+  pregunta  String
+  respuesta String
+}
+
+/* =======================================
+   Batalla Bíblica: opción múltiple + meta
+   ======================================= */
+model BatallaPregunta {
+  id           String            @id @default(cuid())
+  enunciado    String
+  dificultad   DificultadBiblica
+  categoria    String?           // p.ej. "AT", "NT", "Profetas", etc.
+  libro        String?           // p.ej. "Juan", "Génesis"
+  capitulo     Int?
+  versoInicio  Int?
+  versoFin     Int?
+  explicacion  String?           // por qué es correcta (opcional)
+  activa       Boolean           @default(true)
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
+
+  opciones     BatallaOpcion[]
+
+  @@unique([enunciado, dificultad])
+}
+
+model BatallaOpcion {
+  id          String          @id @default(cuid())
+  preguntaId  String
+  texto       String
+  esCorrecta  Boolean         @default(false)
+  orden       Int?            // si quieres mantener un orden fijo
+
+  pregunta    BatallaPregunta @relation(fields: [preguntaId], references: [id])
+
+  @@unique([preguntaId, texto])
+}

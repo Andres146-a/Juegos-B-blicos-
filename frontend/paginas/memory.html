@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Neon Memory</title>
+  <link rel="stylesheet" href="../Css/memory.css">
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&display=swap" rel="stylesheet">
+</head>
+<body class="page">
+  <div class="JuegoIndividual" id="JuegoIndividual">
+    <div class="grid-overlay" aria-hidden="true"></div>
+    <div class="particles" aria-hidden="true"></div>
+
+    <header class="site-header">
+      <div class="container">
+        <h1 class="title neon-text">MEMORY</h1>
+
+        <div class="actions" style="justify-content:flex-start">
+          <a href="../paginas/index.html" class="btn btn--ghost">Regresar</a>
+        </div>
+
+        <nav class="actions" aria-label="Acciones principales">
+          <button id="btnNewGame" class="btn btn--primary">Nueva partida</button>
+          <button id="btnHowTo" class="btn btn--secondary" aria-haspopup="dialog" aria-controls="modalTutorial">
+            Cómo jugar
+          </button>
+        </nav>
+      </div>
+    </header>
+
+    <main class="site-main">
+      <div class="container">
+        <section class="hud" aria-label="Panel de control">
+          <div class="hud__item">
+            <label for="timerMode" class="hud__label">Modo: </label>
+            <select id="timerMode" class="hud__select">
+              <option value="stopwatch" selected>Relax</option>
+              <option value="countdown">Contrarreloj</option>
+            </select>
+            <label for="customSeconds" id="labelCustomSeconds" class="hud__label">Segundos:</label>
+            <input id="customSeconds" type="number" min="10" step="5" class="hud__select" value="120" />
+            <label for="selectDifficulty" class="hud__label">Dificultad:</label>
+            <select id="selectDifficulty" class="hud__select">
+              <option value="4">Fácil (4×4)</option>
+              <option value="6" selected>Normal (6×6)</option>
+              <option value="8">Difícil (8×8)</option>
+            </select>
+          </div>
+
+          <div class="hud__item hud__timer" aria-live="polite">
+            <span class="hud__label">Tiempo:</span>
+            <span id="timer" class="hud__value">00:00</span>
+          </div>
+
+          <div class="hud__item hud__score" aria-live="polite">
+            <span class="hud__label">Puntos:</span>
+            <span id="score" class="hud__value">0</span>
+          </div>
+        </section>
+
+        <!-- Tablero -->
+        <section class="board" aria-label="Tablero de juego">
+          <div id="gameBoard" class="board__grid" role="grid" aria-describedby="boardHelp"></div>
+          <p id="boardHelp" class="sr-only">
+            Usa clic o toque para voltear cartas y encontrar parejas.
+          </p>
+        </section>
+      </div>
+        <footer class="site-footer">
+          <div class="container">
+            <p>© <span id="year"></span> Juego Biblico — Todos los derechos reservados</p>
+            <p class="site-footer__brand">Un producto de Ministerio Fuego Santo</p>
+          </div>
+        </footer>
+    </main>
+
+  
+  </div>
+
+  <!-- Modal de victoria -->
+<dialog id="modalWin" class="modal" aria-labelledby="winTitle" aria-describedby="winDesc">
+  <div class="modal__content">
+    <h2 id="winTitle" class="modal__title neon-text">¡VICTORIA!</h2>
+    <p id="winDesc" class="modal__text">Has completado el tablero.</p>
+
+    <p class="modal__stat"><strong>Tiempo:</strong> <span data-final="time">00:00</span></p>
+    <p class="modal__stat"><strong>Puntuación:</strong> <span data-final="score">0</span></p>
+
+    <div class="modal__actions">
+      <button id="btnPlayAgain" class="btn btn--primary">Jugar de nuevo</button>
+      <button data-close="modalWin" class="btn btn--ghost">Cerrar</button>
+    </div>
+  </div>
+</dialog>
+
+  <!-- Modal de tutorial -->
+  <dialog id="modalTutorial" class="modal" aria-labelledby="tutorialTitle">
+    <div class="modal__content">
+      <h2 id="tutorialTitle" class="modal__title neon-text">Cómo jugar</h2>
+      <ul class="modal__list">
+        <li>Haz clic en las cartas para revelar los símbolos.</li>
+        <li>Encuentra todas las parejas para completar el tablero.</li>
+        <li>El tiempo y tus movimientos afectan la puntuación final.</li>
+        <li>Compite con tus amigos y supera tus récords.</li>
+      </ul>
+      <div class="modal__actions">
+        <button data-close="modalTutorial" class="btn btn--secondary">Entiendo</button>
+      </div>
+    </div>
+  </dialog>
+<!--Modal de perdida-->
+<dialog id="modalPerder" class="modal" aria-labelledby="PerdidaTitle">
+  <div class="modal__content">
+    <h2 id="PerdidaTitle" class="modal__title neon-text">PERDISTES</h2>
+
+    <p class="modal__stat"><strong>Tiempo:</strong> <span data-final="time">00:00</span></p>
+    <p class="modal__stat"><strong>Puntuación:</strong> <span data-final="score">0</span></p>
+
+    <div class="modal__actions">
+      <button data-close="modalPerder" class="btn btn--secondary">Home</button>
+      <button id="btnPlayAgainLose" class="btn btn--secondary">Volver a Jugar</button>
+      <button data-close="modalPerder" class="btn btn--ghost">Cerrar</button>
+    </div>
+  </div>
+</dialog>
+
+  <script src="../js/memory.js"></script>
+</body>
+</html>

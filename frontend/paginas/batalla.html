@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Batalla Bíblica — Neon Quiz</title>
+
+  <!-- Vinculamos el CSS externo -->
+  <link rel="stylesheet" href="../Css/batalla.css">
+  <!-- Añadidos -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Ubuntu:wght@400;700&display=swap">
+</head>
+<body class="page">
+  <!-- decor -->
+   <div class="JuegoCooperativo" id="JuegoCooperativo">
+
+  
+  <div class="grid-overlay" aria-hidden="true"></div>
+  <div class="particles" aria-hidden="true"></div>
+
+  <!-- header -->
+  <header class="site-header" id="site-header">
+    <div class="container">
+      <h1 class="title">BATALLA BÍBLICA</h1>
+      <p class="subtitle">Quiz por equipos • Neon Edition</p>
+     <nav class="actions" aria-label="acciones">
+  <a href="../paginas/index.html" class="btn btn--ghost" id="btnInicio">Inicio</a>
+  <button class="btn btn--primary" id="btnStart">Iniciar ronda</button>
+  <button class="btn btn--secondary" id="btnMute">Sonido: ON</button>
+  <button class="btn btn--tertiary" id="btnTogglePuntos">Puntos Manuales: ON</button>
+</nav>
+    </div>
+  </header>
+
+  <!-- main -->
+  <main class="site-main" id="site-main">
+    <div class="containerMenu" id="containerMenu"></div>   <!-- Esto esta en veremos -->
+    <div class="container" id="container">
+      <!-- HUD -->
+      <section class="hud" aria-label="estado de juego">
+        <div class="hud__item hud__round">
+          <span class="hud__label">Ronda: </span>
+          <span class="hud__value" id="roundValue"></span>
+        </div>
+        <div class="hud__item hud__timer" id="hud__itemhud__timer">
+          <span class="hud__label" id="hud__label"></span>
+          <span class="hud__value" id="hud__value" aria-live="polite"></span>
+        </div>
+        <div class="hud__item hud__score">
+          <span class="hud__label">Puntaje total</span>
+          <span class="hud__value" id="totalScore">0</span>
+        </div>
+      </section>
+
+      <!-- Layout principal -->
+      <section class="layout" aria-label="tablero de juego">
+        <!-- Sidebar: Equipos + Lifelines -->
+        <aside class="panel" aria-label="equipos">
+          <h2 class="panel__title">Equipos</h2>
+          <div id="teams">
+          
+          </div>
+
+          <div style="margin-top:14px;">
+            <span class="turn-chip animate__animated" id="turnChip" aria-live="polite">
+              <!-- Añadida animación al punto -->
+              <span class="turn-dot pulse"></span> 
+              <span class="turn-text" id="turntext">Turno: </span>
+      
+            </span>
+          </div>
+
+          <!-- Añadido progreso de ronda -->
+          <div class="round-progress">
+            <div class="progress-bar">
+              <div class="progress-fill" id="barraprogreso"></div>
+            </div>
+            <span id="progreso"></span>
+          </div>
+
+          <div class="panel" id="lifelinesPanel" style="display:none;margin-top:14px;"; aria-label="comodines">
+            <h3 class="panel__title">Comodines</h3>
+            <div class="lifelines">
+              <button class="lifeline" data-life="5050" aria-pressed="false">
+                <strong>50 / 50</strong>
+                <small class="muted">Elimina 2</small>
+              </button>
+              <button class="lifeline" data-life="public" aria-pressed="false">
+                <strong>Público</strong>
+                <small class="muted">Votación</small>
+              </button>
+              <button class="lifeline" data-life="bible" aria-pressed="false">
+                <strong>Referencia</strong>
+                <small class="muted">Versículo</small>
+              </button>
+              <button class="lifeline" data-life="prophet" aria-pressed="false">
+                <strong>Profeta</strong>
+                <small class="muted">Pista</small>
+              </button>
+            </div>
+          </div>
+        </aside>
+
+        <!-- Centro: Pregunta -->
+        <section class="question panel" id="questionpanel">
+          <div class="question__meta">
+            <div class="muted" id="qNumber">Pregunta 1</div>
+            <button class="btn btn--ghost" id="btnPass">Pasar (-1 Punto)</button>
+          </div>
+
+          <h2 class="question__title" id="qText">
+
+          </h2>
+
+          <div class="options" role="radiogroup" aria-labelledby="qText" id="options">
+            <!-- Añadida clase neon-option y option-feedback -->
+            <button class="option neon-option" role="radio" aria-checked="false" data-option="A">
+              <span class="option__key">A)</span>
+              <span class="option__text">Josué</span>
+              <span class="option-feedback"></span>
+            </button>
+            <button class="option neon-option" role="radio" aria-checked="false" data-option="B">
+              <span class="option__key">B)</span>
+              <span class="option__text">David</span>
+              <span class="option-feedback"></span>
+            </button>
+            <button class="option neon-option" role="radio" aria-checked="false" data-option="C">
+              <span class="option__key">C)</span>
+              <span class="option__text">Sansón</span>
+              <span class="option-feedback"></span>
+            </button>
+            <button class="option neon-option" role="radio" aria-checked="false" data-option="D">
+              <span class="option__key">D)</span>
+              <span class="option__text">Saúl</span>
+              <span class="option-feedback"></span>
+            </button>
+          </div>
+
+          <div class="actions" style="justify-content:space-between; margin-top:14px;">
+  <small class="muted" id="refBiblica">Ref: 1 Samuel 17</small>
+            <div style="display:flex; gap:10px;">
+            
+           <!--   <button class="btn btn--ghost" id="btnReveal">Revelar</button> -->
+              <button class="btn btn--primary" id="btnConfirm" disabled>Confirmar</button>
+            </div>
+          </div>
+        </section>
+      </section>
+    </div>
+  </main>
+
+  <!-- footer -->
+  <footer class="site-footer">
+    <div class="container">
+      <p class="site-footer__brand">Juego Jóvenes • Neon Kit</p>
+    </div>
+  </footer>
+
+  <!-- Toast -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Añadido modal para comodines -->
+  <div id="lifelineModal" class="modal">
+    <div class="modal-content neon-box">
+      <span class="close-modal">&times;</span>
+      <h3 id="modalTitle">Ayuda del público</h3>
+      <div id="modalContent">
+        <div class="audience-chart">
+          <!-- Gráfico de barras para la ayuda del público -->
+          <div class="audience-bar" data-option="A" style="height: 25%">25%</div>
+          <div class="audience-bar" data-option="B" style="height: 65%">65%</div>
+          <div class="audience-bar" data-option="C" style="height: 5%">5%</div>
+          <div class="audience-bar" data-option="D" style="height: 5%">5%</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Tiempo Inicial -->
+  <div class="tiempoInicial" id="tiempoInicial" style="display: none;">
+    <div class="contenedorTiempoInicial">
+        <h1>EL JUEGO EMPIEZA EN: </h1>
+        <h2 id="tiempoInicialValor"></h2>
+    </div>
+  </div>
+  <!-- Modal de siguiente Grupo con indicador de 'porque' perdio -->
+<div class="siguienteGrupo" id="siguienteGrupo" style="display: none;">
+  <div class="contenidosiguienteGrupo">
+    <h2 id="razon"></h2>
+    <h2 id="siguienteGrupoNombre"></h2>
+
+    <div class="Posibilidad" id="posibilidad">
+      <h2>Añadir Puntos Manualmente</h2>
+      <button class="interrogante" id="interrogante">?</button>
+      <div id="gruposLista"></div>
+      <div class="modalAyuda" id="modalAyuda" style="display: none;">
+        <div class="modal-content">
+          <span class="close-modal">&times;</span>
+          <h3>Ayuda</h3>
+          <p>Aquí puedes añadir puntos manualmente a los grupos.</p>
+        </div>
+      </div>
+    </div>
+    
+    <button id="btnSiguienteGrupo">Siguiente Grupo</button>
+  </div>
+</div>
+
+
+<!-- Modal Final -->
+<div class="modalFinal" id="modalFinal" style="display: none;">
+  <div class="modal-content">
+    <span id="btnCerrarModalFinal" class="close-modal">&times;</span>
+    <h2 id="mensajeFinal"></h2>
+    <button id="btnResultados">Resultados</button>
+    <button onclick="location.reload()">Reiniciar Juego</button>
+  </div>
+  <!-- Modal Resultados -->
+  <div class="modal-content" id="modalResultados" style="display: none;">
+    <span id="btnCerrarResultados" class="close-modal">&times;</span>
+    <h2>Resultados Finales</h2>
+    <div id="listaResultados"></div>
+  
+  </div>
+
+</div>
+
+
+
+  <!-- Creacion Grupos -->
+  <div class="contenedor_CreacionGrupos" id="contenedor_CreacionGrupos">
+ 
+    <div class="grupo">
+      <h2>Creacion de Grupos</h2>
+      <label class="label_NombreCreacionGrupo" for="nombreGrupo1">Nombre del Grupo</label>
+      <input type="text" id="nombreGrupo">
+      <button class="btn_creacionGrupo" id="btn_crear_grupo">Crear Grupo</button>
+      <button class="btnAceptarCreacion" id="btnAceptarCreacion" style="display:none;">Aceptar</button>
+    </div>
+  </div>
+  <!-- Añadido animación de cuenta regresiva -->
+  <div id="countdown" class="countdown-overlay hidden">
+    <div class="countdown-number"></div>
+  </div>
+ </div>
+
+
+
+
+
+  <div class="JuegoIndividual" id="JuegoIndividual">
+    <div class="grid-overlay" aria-hidden="true"></div>
+    <div class="particles" aria-hidden="true"></div>
+
+    <header class="site-header" id="site-header-individual">
+      <div class="container">
+        <h1 class="title">BATALLA BÍBLICA</h1>
+        <p class="subtitle">Modo Individual • Neon Edition</p>
+        <nav class="actions" aria-label="acciones">
+          <a href="../paginas/index.html" class="btn btn--ghost" id="btnInicio-individual">Inicio</a>
+          <button class="btn btn--primary" id="btnStart-individual">Iniciar juego</button>
+          <button class="btn btn--secondary" id="btnMute-individual">Sonido: ON</button>
+        </nav>
+      </div>
+    </header>
+
+    <main class="site-main" id="site-main-individual">
+      <div class="container" id="container-individual">
+        <section class="hud" aria-label="estado de juego">
+          <div class="hud__item hud__round">
+            <span class="hud__label">Ronda: </span>
+            <span class="hud__value" id="roundValue-individual"></span>
+          </div>
+          <div class="hud__item hud__timer" id="hud__timer-individual">
+            <span class="hud__label" id="hud__label-individual"></span>
+            <span class="hud__value" id="hud__value-individual" aria-live="polite"></span>
+          </div>
+          <div class="hud__item hud__score">
+            <span class="hud__label">Puntaje</span>
+            <span class="hud__value" id="totalScore-individual">0</span>
+          </div>
+        </section>
+
+        <section class="layout" aria-label="tablero de juego">
+          <aside class="panel" aria-label="comodines">
+            <h2 class="panel__title" id="comodines-title" style="display: none;">Comodines</h2>
+
+          <!-- Cambia los botones de comodines en tu HTML individual: -->
+            <div class="lifelines" id="lifelines-individual" style="display: none;">
+              <button class="lifeline" data-life="5050-individual" aria-pressed="false" id="lifeline-5050-individual">
+                <strong>50 / 50</strong>
+                <small class="muted">Elimina 2</small>
+              </button>
+              <button class="lifeline" data-life="public-individual" aria-pressed="false" id="lifeline-public-individual">
+                <strong>Público</strong>
+                <small class="muted">Votación</small>
+              </button>
+              <button class="lifeline" data-life="bible-individual" aria-pressed="false" id="lifeline-bible-individual">
+                <strong>Referencia</strong>
+                <small class="muted">Versículo</small>
+              </button>
+              <button class="lifeline" data-life="prophet-individual" aria-pressed="false" id="lifeline-prophet-individual">
+                <strong>Profeta</strong>
+                <small class="muted">Pista</small>
+              </button>
+            </div>
+            <div class="round-progress">
+              <h3>PROGRESO: </h3>
+              <div class="progress-bar">
+                <div class="progress-fill" id="barraprogreso-individual"></div>
+              </div>
+              <span id="progreso-individual"></span>
+            </div>
+          </aside>
+
+          <section class="question panel" id="questionpanelindividual" style="display: none;">
+            <div class="question__meta">
+              <div class="muted" id="qNumber-individual">Pregunta 1</div>
+              <button class="btn btn--ghost" id="btnPass-individual">Pasar (-1 Punto)</button>
+            </div>
+
+            <h2 class="question__title" id="qText-individual"></h2>
+
+            <div class="options" role="radiogroup" aria-labelledby="qText-individual" id="options-individual">
+              <button class="option neon-option" role="radio" aria-checked="false" data-option="A" id="option-A-individual">
+                <span class="option__key">A)</span>
+                <span class="option__text">Josué</span>
+                <span class="option-feedback"></span>
+              </button>
+              <button class="option neon-option" role="radio" aria-checked="false" data-option="B" id="option-B-individual">
+                <span class="option__key">B)</span>
+                <span class="option__text">David</span>
+                <span class="option-feedback"></span>
+              </button>
+              <button class="option neon-option" role="radio" aria-checked="false" data-option="C" id="option-C-individual">
+                <span class="option__key">C)</span>
+                <span class="option__text">Sansón</span>
+                <span class="option-feedback"></span>
+              </button>
+              <button class="option neon-option" role="radio" aria-checked="false" data-option="D" id="option-D-individual">
+                <span class="option__key">D)</span>
+                <span class="option__text">Saúl</span>
+                <span class="option-feedback"></span>
+              </button>
+            </div>
+
+            <div class="actions" style="justify-content:space-between; margin-top:14px;">
+              <small class="muted" id="refBiblica-individual">Ref: 1 Samuel 17</small>
+              <div style="display:flex; gap:10px;">
+                <button class="btn btn--primary" id="btnConfirm-individual" disabled>Confirmar</button>
+              </div>
+            </div>
+          </section>
+        </section>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <p class="site-footer__brand">Juego Individual • Neon Kit</p>
+      </div>
+    </footer>
+
+    <div class="toast" id="toast-individual" role="status" aria-live="polite"></div>
+
+    <div id="lifelineModal-individual" class="modal">
+      <div class="modal-content neon-box">
+        <span class="close-modal" id="close-modal-individual">&times;</span>
+        <h3 id="modalTitle-individual">Ayuda del público</h3>
+        <div id="modalContent-individual">
+          <div class="audience-chart">
+            <div class="audience-bar" data-option="A" style="height: 25%">25%</div>
+            <div class="audience-bar" data-option="B" style="height: 65%">65%</div>
+            <div class="audience-bar" data-option="C" style="height: 5%">5%</div>
+            <div class="audience-bar" data-option="D" style="height: 5%">5%</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tiempoInicial" id="tiempoInicial-individual" style="display: none;">
+      <div class="contenidoTiempoIniciarIndiv">
+
+        <h1>EL JUEGO EMPIEZA EN: </h1>
+        <h2 id="tiempoInicialValor-individual"></h2>
+      </div>
+    </div>
+
+    <div class="siguienteGrupo" id="siguientePregunta-individual" style="display: none;">
+      <div class="contenidosiguienteGrupo">
+        <h2 id="razon-individual"></h2>
+        <h2 id="siguientePreguntaTexto-individual">Siguiente pregunta</h2> 
+        <button id="btnSiguientePregunta-individual">Continuar</button>
+      </div>
+    </div>
+
+    <div class="modalFinal" id="modalFinal-individual" style="display: none;">
+      <div class="modal-content">
+        <span id="btnCerrarModalFinal-individual" class="close-modal">&times;</span>
+        <h2 id="mensajeFinal-individual"></h2>
+        <button id="btnResultados-individual">Ver Resultados</button>
+        <button onclick="location.reload()">Reiniciar Juego</button>
+      </div>
+
+      <div class="modal-content" id="modalResultados-individual" style="display: none;">
+        <span id="btnCerrarResultados-individual" class="close-modal">&times;</span>
+        <h2>Resultados Finales</h2>
+        <div id="listaResultados-individual"></div>
+
+      </div>
+    </div>
+    </div>
+
+  
+
+    <div id="countdown-individual" class="countdown-overlay hidden">
+      <div class="countdown-number"></div>
+    </div>
+  </div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  <!-- Script del juego -->
+  <script src="../js/batalla.js"></script>
+  <script src="../js/batallaI.js"></script>
+</body>
+</html>
