@@ -81,7 +81,7 @@ const iniciarJuego = () =>{
     tiempoRestante ();
   document.getElementById('cronometroJuego').style.display = 'none';
   document.getElementById('tiempoInicioJuego').style.display = 'block';
-  })
+  });
 };
 
 const generarPreguntaAleatoria = () => {
@@ -132,6 +132,7 @@ const presentarLetras = (onLetraSeleccionada) => {
   const contenedor = document.getElementById("sectionLetras");
   contenedor.innerHTML = "";
     letrasMayusculas.forEach((letra, i) => {
+    console.log(`Letra ${i}: ${letra}`);
     const boton = document.createElement('button');
     boton.innerHTML = letra;
     boton.setAttribute('id', `letra-${i}`);
@@ -197,6 +198,10 @@ const mostrarPregunta = (pregunta) => {
 let palabraCorrecta = "";
 let palabraMostrada = [];
 const mostrarRespuesta = (respuesta) => {
+   if (!respuesta) {
+    return;
+  }
+  console.log("Verificacion de palabra correcta: ", palabraCorrecta);
   palabraCorrecta = respuesta;
  palabraMostrada = palabraCorrecta.split('').map(caracter => {
   return caracter === ' ' ? ' ' : '_';
@@ -206,6 +211,7 @@ const mostrarRespuesta = (respuesta) => {
 
 const actualizarPalabraMostrada = () => {
   const titulo = document.getElementById("tituloRespuesta");
+  console.log("Palabra mostrada actualizada: ", palabraMostrada, " linea 222");
   titulo.innerHTML = palabraMostrada.map(char => {
   return char === ' ' ? '&nbsp;&nbsp;' : `<span style="border-bottom: 2px solid white; padding: 0 5px;">${char}</span>`;
 }).join('');
@@ -221,104 +227,108 @@ let indiceActual = 0;
 
 
 let palabraAdivinada = [];
-/*
+
 const siguientePregunta = () => {
-  if (indiceActual >= preguntas.length) {
+  if (indiceActual >= preguntasYRespuestas.length) {
     alert("¡Has completado todas las preguntas!");
     return;
   }
 
-  const preguntaActual = preguntas[indiceActual];
-  const respuestaActual = respuestas[indiceActual];
+  errores = 0; 
+  const partes = document.querySelectorAll('#JuegoIndividual .parte');
+  partes.forEach(p => p.style.display = 'none');
 
-  palabraAdivinada = [];
+  // Tomar la pregunta y respuesta actuales
+  const { pregunta, respuesta } = preguntasYRespuestas[indiceActual];
+  mostrarPregunta(pregunta);
+  console.log("Respuesta actual:", respuesta.toUpperCase(), " Antes de 250 linea");
+  mostrarRespuesta(respuesta.toUpperCase()); // Esto inicializa palabraCorrecta y palabraMostrada
 
- presentarLetras((letra) => {
+
+  // Conectar las letras con la lógica del juego
+  presentarLetras((letra) => {
+  console.log(`Letra seleccionada: ${letra}`);
   let letraCorrecta = false;
-  const partes = document.querySelectorAll('#JuegoIndividual .parte'); //sacar si no funciona el cuerpo
-
-  const mensajeFinal = document.getElementById('mensajeFinal');
+  const partes = document.querySelectorAll('#JuegoIndividual .parte');
   const maxErrores = partes.length;
 
+  console.log(`Palabra correcta: ${palabraCorrecta}`);
+  console.log(`Palabra mostrada: ${palabraMostrada}`);
+
+  // Revisar si la letra está en la palabra
   for (let i = 0; i < palabraCorrecta.length; i++) {
-     if (palabraCorrecta[i] === letra && palabraMostrada[i] === '_') {
-      palabraMostrada[i] = letra;         
+    if (palabraCorrecta[i] === letra && palabraMostrada[i] === '_') {
+      console.log(`Letra encontrada en la posición ${i}`);
+      palabraMostrada[i] = letra;
       letraCorrecta = true;
-      segundosSeleccionados +=3; //incremento de tiempo para cada letra correcta
-      document.getElementById('tiemporestante').textContent = `Tiempo restante: ${segundosSeleccionados} segundos`;
 
-      break;
-    }  
+      // Bonus de tiempo por letra correcta
+      segundosSeleccionados += 2;
+      console.log(`Tiempo restante aumentado en 2 segundos`);
+      document.getElementById('tiemporestante').textContent =
+        `Tiempo restante: ${segundosSeleccionados} segundos`;
+    }
   }
- 
 
-  if (!letraCorrecta) {
-    errores++;
-        SFX.play('bad'); 
-    if (errores <= maxErrores) {
-      animacionPerder();
-       partes[errores - 1].style.display = 'block'; 
+    if (!letraCorrecta) {
+      errores++;
+      SFX.play('bad');
+
+      if (errores <= maxErrores) {
+        animacionPerder();
+        partes[errores - 1].style.display = 'block';
+      }
+
+      if (errores === maxErrores) {
+        // PERDISTE
+        SFX.play('lose');
+        animacionPerder();
+
+        const mensajeFinal = document.getElementById('mensajeFinal');
+        mensajeFinal.classList.add('animate__bounceIn');
+        mensajeFinal.style.display = 'block';
+
+        const modal = document.getElementById('modalFinal');
+        const mensaje = document.getElementById('mensajeFinalJuego');
+
+        modal.style.display = 'flex';
+        mensaje.innerHTML = `Respondiste correctamente <strong>${indiceActual}</strong> preguntas.`;
+
+        document.getElementById('contenedorReintento').style.display = 'none';
+        clearInterval(intervaloTiempo);
+      }
+    } else {
+      SFX.play('ok');
     }
 
- if (errores === maxErrores) {
-        SFX.play('lose');   
-  animacionPerder();
-  mensajeFinal.classList.add('animate__bounceIn');
-  mensajeFinal.style.display = 'block';
+    // Actualizar palabra mostrada
+    actualizarPalabraMostrada();
 
-  const modal = document.getElementById('modalFinal');
-  const mensaje = document.getElementById('mensajeFinalJuego');
+    // Revisar si ya no quedan "_"
+    if (!palabraMostrada.includes("_")) {
+      animacionGanar();
+      indiceActual++;
 
-  modal.style.display = 'flex';
-  mensaje.innerHTML = `Respondiste correctamente <strong>${indiceActual}</strong> preguntas.`;
-
-  // No mostrar botón rosado
-  document.getElementById('contenedorReintento').style.display = 'none';
-
-  clearInterval(intervaloTiempo);
-} else {
-     SFX.play('ok');   
-}
-/*document.getElementById('btnReiniciarModal').addEventListener('click', () => {
-  document.getElementById('modalFinal').style.display = 'none';
-  reiniciarJuego();
-});
-
-document.getElementById('btnSalir').addEventListener('click', () => {
-  window.location.href = "index.html"; // o reemplaza con la página principal
-});
-
-  }
-  
-  actualizarPalabraMostrada();      
-
-
-// Comprobar si se ha ganado o si se completo la palabra
-if (!palabraMostrada.includes("_")) {
-  animacionGanar();
-  indiceActual++;
-
-  if (indiceActual >= preguntas.length) {
-    const modal = document.getElementById('modalFinalGanador');
-    const mensaje = document.getElementById('mensajeFinalJuegoGanador');
-    modal.style.display = 'flex';
-    mensaje.innerHTML = `¡Completaste todas las preguntas!<br> Total: <strong>${indiceActual}</strong>`;
-    document.getElementById('contenedorReintento').style.display = 'none';
-    
-    clearInterval(intervaloTiempo);
-  } else {
-   siguientePregunta();
-  }
-}
-
-});
- 
-  mostrarPregunta(preguntaActual);
-  mostrarRespuesta(respuestaActual);
+      if (indiceActual >= preguntasYRespuestas.length) {
+        // GANASTE TODO
+        const modal = document.getElementById('modalFinalGanador');
+        const mensaje = document.getElementById('mensajeFinalJuegoGanador');
+        modal.style.display = 'flex';
+        mensaje.innerHTML =
+          `¡Completaste todas las preguntas!<br> Total: <strong>${indiceActual}</strong>`;
+        document.getElementById('contenedorReintento').style.display = 'none';
+        clearInterval(intervaloTiempo);
+      } else {
+        // Pasar a la siguiente pregunta
+        siguientePregunta();
+      }
+    }
+  });
 };
 
-*/
 
+
+/*
 const siguientePregunta = () => {
   if (indiceActual >= preguntasYRespuestas.length) {
     alert("¡Has completado todas las preguntas!");
@@ -332,7 +342,7 @@ const siguientePregunta = () => {
   indiceActual++;
 };
 
-
+*/
 
 const animacionGanar = () => {
   SFX.play('win');

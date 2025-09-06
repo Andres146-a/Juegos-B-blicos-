@@ -83,6 +83,10 @@
     planDificultad: [], 
     planIndex: 0,  
     puntosManualesActivos: true,
+  modoDesempate: false,
+  rondaDesempate: 0,
+  maxRondasDesempate: 2,  
+  equiposDesempate: []
   };
 estado.comodines = {
   cincuenta: true,   // 50/50
@@ -213,19 +217,32 @@ function setTotalScore() {
 }
 
 // Suma/resta puntos al equipo i, nunca < 0
+function iniciarDesempate() {
+  estado.dificultadActual = 'DIFICIL';
+  estado.modoDesempate = true;
+  console.log('¡Iniciando desempate!');
+  
+  // Continuar con la siguiente pregunta normal
+  siguientePregunta();
+}
+
+// Modifica la función de actualizar puntaje para desempate:
 function actualizarPuntajeEquipo(idx, delta) {
   if (idx < 0 || idx >= estado.equipos.length) return;
+  
+  // Durante desempate, los puntos valen doble
+  const multiplicador = estado.modoDesempate ? 2 : 1;
+  const puntajeReal = delta * multiplicador;
+  
   const prev = Number(estado.scores[idx] || 0);
-  const next = Math.max(0, prev + Number(delta || 0));
+  const next = Math.max(0, prev + puntajeReal);
   estado.scores[idx] = next;
 
   const el = getScoreEl(idx);
-  console.log({ idx, prev, next, elFound: !!el });
   if (el) el.textContent = String(next);
 
   setTotalScore();
 }
-
 
 // Descubre y cachea el índice correcto en la pregunta actual.
 // Llama a /validar de forma mínima hasta encontrarla.
@@ -250,11 +267,12 @@ async function obtenerIndiceCorrecto() {
 }
 
  function setRoundHUD() {
-  console.log('[HUD] rondaActual=', estado.rondaActual,
-              'rondasTotales=', estado.rondasTotales,
+  const rondasTotales = estado.rondasTotales || 20; 
+ console.log('[HUD] rondaActual=', estado.rondaActual,
+              'rondasTotales=', rondasTotales,
               'dificultadActual=', estado.dificultadActual,
               'grupoActualIndex=', estado.grupoActualIndex);
-  els.roundValue.textContent = `${estado.rondaActual} / ${estado.rondasTotales}`;
+  els.roundValue.textContent = `${estado.rondaActual} / ${rondasTotales}`;
 }
 
 async function usar5050() {
@@ -297,6 +315,93 @@ function generarEncuesta(total, correctIdx) {
   }
   return vals;
 }
+//Desempate:
+function verificarYRealizarDesempate() {
+  // Solo verificar empate si el juego regular ha terminado
+  if (estado.rondaActual <= estado.rondasTotales) {
+    return false;
+  }
+  
+  const scores = estado.scores;
+  const maxScore = Math.max(...scores);
+  
+  // Contar cuántos equipos tienen el puntaje máximo
+  const equiposEmpatados = scores.filter(score => score === maxScore).length;
+  
+  if (equiposEmpatados > 1 && maxScore > 0) {
+    // ¡Hay empate!
+    estado.modoDesempate = true;
+    estado.rondaDesempate = 0;
+    estado.equiposDesempate = scores.map((score, index) => 
+      score === maxScore ? index : -1
+    ).filter(i => i !== -1);
+    
+    abrirModalDesempate(maxScore);
+    return true;
+  }
+  return false;
+}
+async function preguntaDesempate() {
+  try {
+    const p = await BatallaAPI.obtenerAleatoria({
+      dificultad: 'DIFICIL',
+      usedIds: estado.usedIds,
+    });
+    
+    if (p && p.id) {
+      estado.usedIds.push(p.id);
+      renderPregunta(p);
+      iniciarTimer();
+      return true;
+    }
+    return false;
+  } catch (e) {
+    console.error('Error en desempate:', e);
+    return false;
+  }
+}
+
+function abrirModalDesempate(puntuacion) {
+  const modal = document.getElementById('modalDesempate');
+  const textoEmpate = document.getElementById('textoEmpate');
+  
+  textoEmpate.textContent = `Tenemos un empate con ${puntuacion} puntos.`;
+  modal.style.display = 'block';
+  
+  // Configurar el botón de comenzar desempate
+  document.getElementById('btnComenzarDesempate').onclick = () => {
+    modal.style.display = 'none';
+    iniciarDesempate();
+  };
+}
+function iniciarDesempate() {
+  estado.dificultadActual = 'DIFICIL';
+  estado.modoDesempate = true;
+  console.log('¡Iniciando desempate!');
+  
+  // Continuar con la siguiente pregunta normal
+  siguientePregunta();
+}
+
+function siguientePreguntaDesempate() {
+  if (estado.rondasDesempate >= estado.maxRondasDesempate) {
+    // Fin del desempate
+    mostrarResultadosFinales();
+    return;
+  }
+  
+  preguntaDesempate().then(success => {
+    if (!success) {
+      // Si no hay preguntas difíciles, usar cualquier dificultad
+      estado.dificultadActual = null;
+      siguientePregunta();
+    }
+  });
+}
+
+
+
+
 // Comodines
 
 async function usarPublico() {
@@ -354,20 +459,29 @@ async function usarProfeta() {
   abrirModalComodin('Mensaje del Profeta', `<p style="line-height:1.6">${pista}</p>`);
   desactivarLifeline('profeta');
 }
-
-  function setTurnChip() {
-    const nombre = estado.equipos[estado.grupoActualIndex] || 'Equipo';
-    const chip = els.turnChip;
-    const nameSpan = chip?.querySelector('.team-turn-name');
-    if (nameSpan) nameSpan.textContent = nombre;
-    chip?.classList.add('animate__pulse');
-    setTimeout(() => chip?.classList.remove('animate__pulse'), 600);
-     renderLifelineButtons();
-      const turnoEl = document.getElementById("turntext");
+function actualizarTurnoTexto() {
+  const turnoEl = document.getElementById("turntext");
+  if (turnoEl && estado.equipos.length > 0) {
+    const equipoActual = estado.equipos[estado.grupoActualIndex];
+    turnoEl.innerHTML = `Turno de: <span style="font-weight: 700;">${equipoActual}</span>`;
+  }
+}
+function setTurnChip() {
+  const nombre = estado.equipos[estado.grupoActualIndex] || 'Equipo';
+  const chip = els.turnChip;
+  const nameSpan = chip?.querySelector('.team-turn-name');
+  if (nameSpan) nameSpan.textContent = nombre;
+  chip?.classList.add('animate__pulse');
+  setTimeout(() => chip?.classList.remove('animate__pulse'), 600);
+  
+  // Actualizar el texto del turno - asegúrate de que esta parte esté
+  const turnoEl = document.getElementById("turntext");
   if (turnoEl) {
     turnoEl.innerHTML = `Turno de: <span style="font-weight: 700;">${nombre}</span>`;
   }
-  }
+  
+  renderLifelineButtons();
+}
 
   function setTimerLabel() {
     els.hudLabel.textContent = 'Tiempo Restante';
@@ -632,20 +746,23 @@ function setupCreacionGrupos() {
       const det = await fetchJSON(`${API_BASE}/contar`);
       console.log('[DEBUG] Respuesta de /contar:', det);
 
-      // Configurar un número fijo de rondas (20) con distribución de dificultad
-      const RONDAS_TOTALES = det.total;
-      console.log('[DEBUG] Configurando', RONDAS_TOTALES, 'rondas totales');
-      
-      estado.planDificultad = [];
-      
-      // Distribución proporcional de dificultades
-     estado.planDificultad = [];
-for (let i = 0; i < RONDAS_TOTALES; i++) {
-  if (i < Math.floor(RONDAS_TOTALES * 0.4)) estado.planDificultad.push('FACIL');
-  else if (i < Math.floor(RONDAS_TOTALES * 0.75)) estado.planDificultad.push('MEDIA');
-  else estado.planDificultad.push('DIFICIL');
-}
+ // Calcular el total sumando todas las dificultades
+// En setupCreacionGrupos(), ajusta el cálculo de rondas totales:
+// En setupCreacionGrupos():
+const totalPreguntas = (det.FACIL || 0) + (det.MEDIA || 0) + (det.DIFICIL || 0);
+// En setupCreacionGrupos():
+const RONDAS_TOTALES = Math.min(10, Math.floor(totalPreguntas / estado.equipos.length));
 
+// En setRoundHUD():
+els.roundValue.textContent = `${estado.rondaActual} / ${estado.rondasTotales} (Rondas)`;
+      estado.planDificultad = [];
+
+      // Distribución proporcional de dificultades
+      for (let i = 0; i < RONDAS_TOTALES; i++) {
+        if (i < Math.floor(RONDAS_TOTALES * 0.4)) estado.planDificultad.push('FACIL');
+        else if (i < Math.floor(RONDAS_TOTALES * 0.75)) estado.planDificultad.push('MEDIA');
+        else estado.planDificultad.push('DIFICIL');
+      }
       
       console.log('[DEBUG] Plan de dificultad antes de mezclar:', estado.planDificultad);
       
@@ -705,7 +822,7 @@ for (let i = 0; i < RONDAS_TOTALES; i++) {
 }
 
 
-  async function siguientePregunta() {
+async function siguientePregunta() {
   try {
     console.log('[SIGUIENTE] pidiendo pregunta con:',
       { dificultad: estado.dificultadActual, usedIds: estado.usedIds });
@@ -719,10 +836,23 @@ for (let i = 0; i < RONDAS_TOTALES; i++) {
       { id: p?.id, enunciado: p?.enunciado, opciones: p?.opciones?.length });
 
     if (!p || !p.id) {
-      // No hay más de esta dificultad. Si hay más rondas según el plan,
-      // puedes mostrar un modal de fin o saltar automáticamente a la siguiente ronda.
+      console.log('No hay más preguntas disponibles en', estado.dificultadActual);
+      
+      // Intentar con la siguiente dificultad
+      const dificultades = ['FACIL', 'MEDIA', 'DIFICIL'];
+      const currentIndex = dificultades.indexOf(estado.dificultadActual);
+      
+      if (currentIndex < dificultades.length - 1) {
+        const siguienteDificultad = dificultades[currentIndex + 1];
+        console.log('Cambiando a dificultad:', siguienteDificultad);
+        estado.dificultadActual = siguienteDificultad;
+        estado.usedIds = []; // Reiniciar usedIds para la nueva dificultad
+        return siguientePregunta(); // Llamada recursiva
+      }
+      
+      // Si no hay más dificultades, mostrar mensaje
       clearInterval(estado.timerId);
-      abrirModalSiguiente('No hay más preguntas disponibles en esta dificultad.');
+      abrirModalSiguiente('No hay más preguntas disponibles en ninguna dificultad.');
       return;
     }
 
@@ -734,7 +864,15 @@ for (let i = 0; i < RONDAS_TOTALES; i++) {
     abrirModalSiguiente('Error al cargar la pregunta');
   }
 }
-
+function obtenerSiguienteDificultad() {
+  const dificultades = ['FACIL', 'MEDIA', 'DIFICIL'];
+  const currentIndex = dificultades.indexOf(estado.dificultadActual);
+  
+  if (currentIndex < dificultades.length - 1) {
+    return dificultades[currentIndex + 1];
+  }
+  return null; // No hay más dificultades
+}
   async function confirmarRespuesta() {
     if (!estado.selectedOpcionId) return;
     try {
@@ -762,6 +900,23 @@ for (let i = 0; i < RONDAS_TOTALES; i++) {
       console.error(e);
       abrirModalSiguiente('Error al validar la respuesta');
     }
+ // En confirmarRespuesta(), modifica el setTimeout:
+setTimeout(() => {
+  // SOLO ejecutar esta lógica durante el desempate
+  if (estado.modoDesempate) {
+    const maxScore = Math.max(...estado.scores);
+    const equiposConMaxScore = estado.scores.filter(s => s === maxScore).length;
+    
+    if (equiposConMaxScore === 1) {
+      // ¡Tenemos un ganador!
+      abrirModalFinal('¡Fin del desempate!');
+    } else {
+      // Continúa el desempate
+      cerrarModalSiguiente();
+      siguientePregunta();
+    }
+  }
+}, 2000);
   }
 
   function pasarPregunta() {
@@ -770,8 +925,48 @@ for (let i = 0; i < RONDAS_TOTALES; i++) {
     clearInterval(estado.timerId);
     abrirModalSiguiente('Has pasado la pregunta (-50)');
   }
+function abrirModalFinal(mensaje) {
+  const modal = document.getElementById("modalFinal");
+  const mensajeFinal = document.getElementById("mensajeFinal");
+  const btnverResultados = document.getElementById("btnResultados");
 
+  mensajeFinal.textContent = mensaje;
+  modal.style.display = "block";
+  if (btnverResultados) {
+    btnverResultados.addEventListener("click", () => {
+      mostrarResultadosFinales();
+    });
+  }
+};
+function avanzarRonda() {
+  console.log('Avanzando ronda');
   
+  // Avanzar al siguiente equipo
+  estado.grupoActualIndex = (estado.grupoActualIndex + 1) % estado.equipos.length;
+  
+  // SOLO si volvemos al primer equipo, avanzamos la ronda
+  if (estado.grupoActualIndex === 0) {
+    estado.rondaActual += 1;
+    estado.planIndex += 1;
+
+    // Verificar si el juego ha terminado
+    if (estado.rondaActual > estado.rondasTotales) {
+      // PRIMERO verificar empate antes de terminar - ¡SOLO AL FINAL!
+      if (verificarYRealizarDesempate()) {
+        return true; // Hay desempate, no terminar aún
+      }
+      abrirModalFinal('¡Fin de la partida!');
+      return true;
+    }
+
+    estado.dificultadActual = estado.planDificultad[estado.planIndex];
+  }
+  
+  setTurnChip();
+  setRoundHUD();
+  pintarprogreso();
+  return false;
+}
   // ---------- Creación de grupos ----------
 function agregarGrupo(nombre) {
   const index = estado.equipos.length;
@@ -802,19 +997,7 @@ function agregarGrupo(nombre) {
 
 
 };
-function abrirmodalFinal(mensaje) {
-  const modal = document.getElementById("modalFinal");
-  const mensajeFinal = document.getElementById("mensajeFinal");
-  const btnverResultados = document.getElementById("btnResultados");
 
-  mensajeFinal.textContent = mensaje;
-  modal.style.display = "block";
-  if (btnverResultados) {
-    btnverResultados.addEventListener("click", () => {
-      mostrarResultadosFinales();
-    });
-  }
-};
 const mostrarResultadosFinales = () => {
   console.log("[MOSTRAR RESULTADOS] Iniciando función...");
 
@@ -873,20 +1056,10 @@ document.querySelectorAll(".close-modal").forEach(btn => {
 
 
 
-const turnoTexto = (nombreGrupo) =>  {
+const turnoTexto = () =>  {
   let turno = document.getElementById("turntext");
-  for (let i = 0; i < nombreGrupo.length; i++) {
-    console.log("El nombre del grupo es: " + nombreGrupo[i]);
-    console.log("El índice actual del grupo es: " + estado.grupoActualIndex);
-
-    if (i === estado.grupoActualIndex) {
-
-      turno.innerHTML = `Turno de: <span style="font-weight: 700;">${nombreGrupo[i]}</span>`;
-      console.log(`Es el turno de: ${nombreGrupo[i]}`);
-      console.log(`El índice actual del grupo es: ${estado.grupoActualIndex}`);
-      console.log(i)
-    }
-  
+  if (turno && estado.equipos.length > estado.grupoActualIndex) {
+    turno.innerHTML = `Turno de: <span style="font-weight: 700;">${estado.equipos[estado.grupoActualIndex]}</span>`;
   }
 };
 
@@ -991,8 +1164,8 @@ document.querySelector('.lifeline[data-life="prophet"]')?.addEventListener('clic
     clearInterval(estado.timerId);
     limpiarSeleccionOpciones();
     turnoTexto(estado.equipos);
-    const fin = avanzarTurno();     // ← ahora devuelve true/false
-    if (fin) return;                // ← no pidas otra pregunta si terminó
+    const fin = avanzarRonda();   
+    if (fin) return;            
 
     await siguientePregunta();
   } catch (e) {
@@ -1037,3 +1210,61 @@ document.querySelector('.lifeline[data-life="prophet"]')?.addEventListener('clic
 
 
  
+  
+function avanzarTurno() {
+  // Verificación de depuración
+  console.log('Plan de dificultad:', estado.planDificultad, 'Longitud:', estado.planDificultad.length);
+  console.log('Ronda actual:', estado.rondaActual, 'Rondas totales:', estado.rondasTotales);
+
+  // Si no hay plan de dificultad, no avanzar
+  if (!estado.planDificultad.length) return false;
+
+  // Avanzar al siguiente equipo
+  estado.grupoActualIndex = (estado.grupoActualIndex + 1) % estado.equipos.length;
+
+  // Avanzar a la siguiente ronda si todos los equipos han jugado
+  if (estado.grupoActualIndex === 0) {
+    estado.rondaActual++;
+
+    // Verificar si el juego ha terminado
+    if (estado.rondaActual > estado.rondasTotales) {
+      abrirmodalFinal("¡Juego terminado!");
+      return true; // Indica que el juego ha terminado
+    }
+
+    // Avanzar a la siguiente dificultad según el plan
+    estado.planIndex++;
+    if (estado.planIndex < estado.planDificultad.length) {
+      estado.dificultadActual = estado.planDificultad[estado.planIndex];
+    }
+  }
+
+  // Actualizar la interfaz
+  setTurnChip();
+  setRoundHUD();
+  pintarprogreso();
+  mostrarGruposConPuntos();
+
+  return false; // El juego continúa
+}
+
+function iniciarTimer() {
+  clearInterval(estado.timerId);
+  estado.tiempoRestante = estado.tiempoPorNivel[estado.dificultadActual] || 30;
+  setTimerLabel();
+  els.hudValue.textContent = estado.tiempoRestante;
+
+  estado.timerId = setInterval(() => {
+    estado.tiempoRestante -= 1;
+    els.hudValue.textContent = estado.tiempoRestante;
+    if (estado.tiempoRestante <= 0) {
+      clearInterval(estado.timerId);
+      // tiempo agotado: mostrar modal de siguiente grupo
+      abrirModalSiguiente('Se acabó el tiempo');
+      actualizarPuntajeEquipo(estado.grupoActualIndex, -1);
+      
+      // Aquí también deberías avanzar el turno automáticamente después de un tiempo
+      // o dejar que el usuario haga click en "Siguiente"
+    }
+  }, 1000);
+}

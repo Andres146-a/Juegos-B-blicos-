@@ -584,7 +584,7 @@ function obtenerSiguienteDificultad() {
       abrirModalSiguiente(correcta ? '¡Respuesta correcta!' : 'Respuesta incorrecta');
     } catch (e) {
       console.error('Error al validar respuesta:', e);
-      abrirModalSiguiente('Error al validar la respuesta');
+      //abrirModalSiguiente('Error al validar la respuesta');
     }
   }
 
@@ -632,9 +632,9 @@ async function iniciarJuegoIndividual() {
 
     // 👇 Configuración
     const MAX_RONDAS = 20; // límite máximo de rondas
-    const totalRondas = Math.min(conteoPreguntas, MAX_RONDAS);
+     const totalRondas = Math.min(conteoPreguntas > 0 ? conteoPreguntas : 5, MAX_RONDAS);
 
-    // Crear plan de dificultad
+     // Crear plan de dificultad
     let plan = [];
     for (let i = 0; i < totalRondas; i++) {
       if (i % 3 === 0) plan.push('FACIL');

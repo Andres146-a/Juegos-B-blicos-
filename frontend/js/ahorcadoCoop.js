@@ -103,7 +103,7 @@ const iniciarJuego = () =>{
 
   const inputSegundos = document.getElementById('segundosCoop');
   tiempoBasePorGrupo = parseInt(inputSegundos.value) || 30;
-  document.getElementById('modalInicioJuego').style.display = 'flex';
+  document.getElementById('modalInicioJuegoCoop').style.display = 'flex';
     contador();
     siguientePregunta();
     generarPreguntaAleatoria();
@@ -301,7 +301,7 @@ const presentarLetras = (onLetraSeleccionada) => {
     boton.addEventListener('click', () => {
     boton.classList.add('letra-usada');
     onLetraSeleccionada(letra); 
- 
+      console.log("Letra seleccionada:", letra);
     });
   }); 
 };
@@ -323,9 +323,9 @@ const animacionPerder = () => {
 
 
 const contador = () => {
-    let modal = document.getElementById("modalInicioJuego");
-    let contador = document.getElementById("modalInicioJuego");
-    let titulo1 = document.getElementById("tituloContador");
+    let modal = document.getElementById("modalInicioJuegoCoop");
+    let contador = document.getElementById("modalInicioJuegoCoop");
+    let titulo1 = document.getElementById("tituloContadorCoop");
     for (let i = 3; i >=1; i--) {
         setTimeout(() => {
             console.log("contador: ", i);
